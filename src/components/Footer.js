@@ -1,53 +1,61 @@
-import React from "react";
-import "./Footer.css"; // Make sure path is correct
-import { FaFacebookF, FaInstagram, FaLinkedinIn } from "react-icons/fa";
+import React, { useState } from "react";
+import { Link } from "react-router-dom";
+import { FaInstagram, FaLinkedinIn, FaFacebookF, FaTwitter } from "react-icons/fa";
+import Magnetic from "./Magnetic";
 
-function Footer() {
+export default function Footer() {
+  const [email, setEmail] = useState(""), [done, setDone] = useState(false);
+  const subscribe = (e) => {
+    e.preventDefault();
+    // TODO: connect to Mailchimp / EmailJS / your backend
+    setDone(true); setEmail("");
+  };
   return (
     <footer className="footer">
-      <div className="footer-container">
-        {/* Brand Column */}
-        <div className="footer-brand">
-          <h2>CONTAGION</h2>
-          <p>
-            Crafting unforgettable moments, one extraordinary experience at a time.
-          </p>
+      <div className="foot-band">
+        <p>Have an event in mind? Let's make it unforgettable.</p>
+        <Magnetic strength={0.2}><Link to="/contact" className="nav-cta" data-cursor="Talk">Start a project</Link></Magnetic>
+      </div>
+
+      <div className="foot-main">
+        <div className="foot-brand">
+          <Link to="/" className="logo">CONTAGION<i /></Link>
+          <p>Events, brand activations and media relations, crafted with intent in Accra.</p>
+          <form onSubmit={subscribe} className="subscribe">
+            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Your email for updates" aria-label="Email" />
+            <button type="submit">Join</button>
+          </form>
+          {done && <small className="ok">Thanks, you're on the list.</small>}
         </div>
 
-        {/* Links Column */}
-        <div className="footer-links">
+        <div className="foot-col">
           <h4>Explore</h4>
-          <ul>
-            <li><a href="/">Home</a></li>
-            <li><a href="/about">About</a></li>
-            <li><a href="/services">Services</a></li>
-            <li><a href="/our-work">Our Work</a></li>
-            <li><a href="/testimonials">Testimonials</a></li>
-            <li><a href="/contact">Get in Touch</a></li>
-          </ul>
+          <Link to="/about">About</Link><Link to="/work">Work</Link><Link to="/testimonials">Clients</Link><Link to="/contact">Contact</Link>
         </div>
 
-        {/* Contact Column */}
-        <div className="footer-contact">
-          <h4>Get in Touch</h4>
-          <p>Email: info@contagion.com</p>
-          <p>Phone: +233 234 567 890</p>
-          <p>Location: MADINA, AWW</p>
+        <div className="foot-col">
+          <h4>Services</h4>
+          <Link to="/services">Event management</Link><Link to="/services">Corporate branding</Link><Link to="/services">Public relations</Link><Link to="/services">Media relations</Link>
+        </div>
 
-          {/* Social Icons */}
-          <div className="footer-socials">
-            <a href="#"><FaFacebookF /></a>
-            <a href="#"><FaInstagram /></a>
-            <a href="#"><FaLinkedinIn /></a>
+        <div className="foot-col">
+          <h4>Contact</h4>
+          <p>Haatso-Accra, Ghana</p>
+          <a href="mailto:contact@contagion.com">contact@contagion.com</a>
+          <a href="tel:+233245678901">+233 24 567 8901</a>
+          <div className="social">
+            <a href="#!" aria-label="Instagram"><FaInstagram /></a>
+            <a href="#!" aria-label="LinkedIn"><FaLinkedinIn /></a>
+            <a href="#!" aria-label="Facebook"><FaFacebookF /></a>
+            <a href="#!" aria-label="Twitter"><FaTwitter /></a>
           </div>
         </div>
       </div>
 
-      <div className="footer-bottom">
-        &copy; {new Date().getFullYear()} CONTAGION. All Rights Reserved.
+      <div className="foot-bar">
+        <span>© {new Date().getFullYear()} CONTAGION. All rights reserved.</span>
+        <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} data-cursor="Top">Back to top</button>
       </div>
     </footer>
   );
 }
-
-export default Footer;

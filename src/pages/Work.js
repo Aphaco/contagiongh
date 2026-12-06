@@ -1,110 +1,59 @@
-import React from "react";
-import { motion } from "framer-motion";
-import "./styles/Work.css";
-import Footer from "../components/Footer";
-import Navbar from "../components/Navbar";
+import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { img, projects } from "../data/images";
+import "./styles/global.css"
 
-// Replace these with your real project images
-const projects = [
-  {
-    id: 1,
-    title: "Brand Activation Gala",
-    description: "An immersive brand activation across multiple venues.",
-    image: require("./images/eve7.jpg"),
-  },
-  {
-    id: 2,
-    title: "Luxury Product Launch",
-    description: "Exclusive launch event for a high‑end tech product.",
-    image: require("./images/eve8.jpg"),
-  },
-  {
-    id: 3,
-    title: "Corporate Summit 2024",
-    description: "A large‑scale summit bringing together industry leaders.",
-    image: require("./images/eve9.jpg"),
-  },
-  {
-    id: 4,
-    title: "Music Festival Experience",
-    description: "Curated stages and immersive installations.",
-    image: require("./images/eve5.jpg"),
-  },
-  {
-    id: 5,
-    title: "Art & Culture Fair",
-    description: "A celebration of contemporary art and live performances.",
-    image: require("./images/eve8.jpg"),
-  },
-  {
-    id: 6,
-    title: "Charity Gala Dinner",
-    description: "Elegant evening to raise funds for global causes.",
-    image: require("./images/eve2.jpg"),
-  },
-];
-
-function Work() {
-  
+function Tilt({ children, ...p }) {
+  const move = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+    e.currentTarget.style.transform = `perspective(800px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg) scale(1.02)`;
+  };
+  const leave = (e) => (e.currentTarget.style.transform = "");
+  return <div {...p} onMouseMove={move} onMouseLeave={leave}>{children}</div>;
+}
+export default function Work() {
+  const cats = ["All", ...new Set(projects.map((p) => p.cat))];
+  const [f, setF] = useState("All"), [sel, setSel] = useState(null);
+  const list = projects.filter((p) => f === "All" || p.cat === f);
+  useEffect(() => {
+    const k = (e) => {
+      if (sel === null) return;
+      if (e.key === "Escape") setSel(null);
+      if (e.key === "ArrowRight") setSel((s) => (s + 1) % list.length);
+      if (e.key === "ArrowLeft") setSel((s) => (s - 1 + list.length) % list.length);
+    };
+    window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
+  }, [sel, list.length]);
   return (
     <>
-    <Navbar/>
-    <div className="work-container">
-      <div className="work-header">
-        <motion.h1
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-        >
-          Our Work
-        </motion.h1>
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.4, duration: 0.8 }}
-        >
-          Check out some of our most impactful projects.
-        </motion.p>
-      </div>
-
-      <motion.div
-        className="work-grid"
-        initial="hidden"
-        animate="visible"
-        variants={{
-          hidden: {},
-          visible: {
-            transition: {
-              staggerChildren: 0.2,
-            },
-          },
-        }}
-      >
-        {projects.map((proj) => (
-          <motion.div
-            key={proj.id}
-            className="work-card"
-            whileHover={{ scale: 1.03 }}
-            variants={{
-              hidden: { opacity: 0, scale: 0.9 },
-              visible: { opacity: 1, scale: 1 },
-            }}
-            transition={{ duration: 0.6 }}
-          >
-            <img src={proj.image} alt={proj.title} />
-            <div className="overlay" />
-            <div className="card-text">
-              <h3>{proj.title}</h3>
-              <p>{proj.description}</p>
+      <section className="page-hero"><h1 className="mega">Our work</h1><p className="lead">A look at our most impactful projects.</p></section>
+      <section className="sec">
+        <div className="chips">{cats.map((c) => <button key={c} className={f === c ? "on" : ""} onClick={() => setF(c)}>{c}</button>)}</div>
+        <motion.div layout className="work-grid">
+          <AnimatePresence>
+            {list.map((p, i) => (
+              <motion.div layout key={p.id} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.4 }}>
+                <Tilt className="wcard" onClick={() => setSel(i)} data-cursor="Open">
+                  <img src={img[p.img]} alt={p.title} />
+                  <div className="wcap"><em>{p.cat}</em><h3>{p.title}</h3></div>
+                </Tilt>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
+      </section>
+      <AnimatePresence>
+        {sel !== null && list[sel] && (
+          <motion.div className="lightbox" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSel(null)}>
+            <img src={img[list[sel].img]} alt={list[sel].title} onClick={(e) => e.stopPropagation()} />
+            <div className="lb-cap" onClick={(e) => e.stopPropagation()}>
+              <h3>{list[sel].title}</h3><p>{list[sel].text}</p>
+              <div><button onClick={() => setSel((sel - 1 + list.length) % list.length)}>Previous</button><button onClick={() => setSel((sel + 1) % list.length)}>Next</button><button onClick={() => setSel(null)}>Close</button></div>
             </div>
           </motion.div>
-        ))}
-      </motion.div>
-    </div>
-    <Footer/>
+        )}
+      </AnimatePresence>
     </>
   );
-
 }
-
-export default Work;

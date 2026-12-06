@@ -1,122 +1,100 @@
-import React from "react";
-import { motion } from "framer-motion";
+import React, { useRef } from "react";
+import { Link } from "react-router-dom";
+import { motion, useScroll, useTransform } from "framer-motion";
+import Marquee from "../components/Marquee";
+import Magnetic from "../components/Magnetic";
+import "./styles/global.css"
+import { img, services, projects } from "../data/images";
 
-import "./styles/Home.css";
-import img1 from "./images/eve4.jpg"
-import img2 from "./images/eve1.jpg"
-// import img3 from "./images/eve3.jpg"
-import img4 from "./images/eve11.jpg"
-import img6 from "./images/eve10.jpg"
-import img8 from "./images/eve8.jpg"
-import img5 from "./images/eve4.jpg"
-import img7 from "./images/eve12.jpg"
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
-function Home() {
+
+function Counter({ to, suffix = "" }) {
+  const ref = useRef(null);
+  const [v, setV] = React.useState(0);
+  React.useEffect(() => {
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      let s = 0; const t = setInterval(() => { s += Math.ceil(to / 40); if (s >= to) { s = to; clearInterval(t); } setV(s); }, 35);
+      io.disconnect();
+    });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, [to]);
+  return <span ref={ref}>{v}{suffix}</span>;
+}
+
+export default function Home() {
+  const hero = useRef(null), rail = useRef(null);
+  const { scrollYProgress: hp } = useScroll({ target: hero, offset: ["start start", "end start"] });
+  const imgY = useTransform(hp, [0, 1], ["0%", "25%"]);
+  const imgScale = useTransform(hp, [0, 1], [1, 1.25]);
+  const textY = useTransform(hp, [0, 1], ["0%", "-40%"]);
+  const { scrollYProgress: rp } = useScroll({ target: rail, offset: ["start start", "end end"] });
+  const x = useTransform(rp, [0, 1], ["0%", "-68%"]);
+  const onMove = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--mx", e.clientX - r.left + "px");
+    e.currentTarget.style.setProperty("--my", e.clientY - r.top + "px");
+  };
   return (
     <>
-    <Navbar/>
-  
-    <div className="home-page">
-      {/* Hero Section */}
-<section className="hero-section">
-  <div className="hero-image-container">
-    <div className="hero-overlay" />
-    <motion.div
-      className="hero-text-content"
-      initial={{ opacity: 0, y: 30 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 1 }}
-    >
-      <h2>Best events in</h2>
-      <h1>Ghana</h1>
-      <p>
-        Looking for things to do in Ghana? Whether you're a local, new in town or just cruising through
-        – we've got loads of great tips and events. Explore what's popular, top picks, free stuff... you got this.
-      </p>
-      <div className="location-button">
-        <span className="location-icon">📍</span> Ghana <span className="dropdown-icon">▼</span>
-      </div>
-    </motion.div>
-  </div>
-</section>
-
-
-
-
-      {/* About Teaser Section */}
-      <section className="about-teaser">
-        <div className="about-text">
-          <h2>What Makes Us Contagious?</h2>
-          <p>
-            At CONTAGION, we don't just plan events — we create memories that leave a lasting mark.
-            Our team blends expertise, artistry, and bold vision to deliver seamless experiences that truly resonate.
-          </p>
-        </div>
-        <img src= {img1} alt="Team at work" className="about-image" />
+      <section className="hero" ref={hero} onMouseMove={onMove}>
+        <motion.div className="hero-bg" style={{ y: imgY, scale: imgScale, backgroundImage: `url(${img[9]})` }} />
+        <div className="hero-spot" />
+        <motion.div className="hero-inner" style={{ y: textY }}>
+          <p className="hero-kicker">Events, brands and media. Accra, Ghana.</p>
+          <h1 className="hero-title" aria-label="CONTAGION">
+            {"CONTAGION".split("").map((c, i) => (
+              <motion.span key={i} initial={{ y: "110%" }} animate={{ y: 0 }} transition={{ delay: 1.6 + i * 0.05, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}>{c}</motion.span>
+            ))}
+          </h1>
+          <div className="hero-row">
+            <p>We don't just host events. We create movements people talk about long after the lights go down.</p>
+            <Magnetic><Link to="/contact" className="btn" data-cursor="Go">Plan your event</Link></Magnetic>
+          </div>
+        </motion.div>
       </section>
 
-      {/* Services Teaser */}
-      <section className="services-preview">
-        <h2>We Bring Your Vision to Life</h2>
-        <div className="service-cards">
-          <div className="service-card">
-            <img src={img4} alt="Conference Setup" />
-            <h3>Corporate Events</h3>
-            <p>Precision-planned experiences that inspire your teams and impress your stakeholders.</p>
-          </div>
-          <div className="service-card">
-            <img src={img2} alt="Luxury Celebration" />
-            <h3>Private Celebrations</h3>
-            <p>Stylish and intimate events that leave your guests speechless — for all the right reasons.</p>
-          </div>
-        
-          <div className="service-card">
-  <img src={img8} alt="Brand Activation" />
-  <h3>Brand Activations</h3>
-  <p>Bold. Original. Impactful. We turn your ideas into unforgettable live experiences that captivate and convert.</p>
-</div>
+      <Marquee items={["Corporate events", "Brand activations", "Product launches", "Private celebrations", "Media relations"]} />
 
-<div className="service-card">
-  <img src={img7} alt="Corporate Events" />
-  <h3>Corporate Events</h3>
-  <p>We redefine professionalism with elegance. From global summits to executive retreats — all flawlessly executed.</p>
-</div>
-
-<div className="service-card">
-  <img src={img6} alt="Product Launches" />
-  <h3>Product Launches</h3>
-  <p>Make your debut unforgettable. We create hype, generate buzz, and ensure your product hits the market with impact.</p>
-</div>
-
-<div className="service-card">
-  <img src={img5} alt="Experiential Campaigns" />
-  <h3>Experiential Campaigns</h3>
-  <p>We craft immersive brand stories that break through the noise and forge emotional connections with your audience.</p>
-</div>
-
+      <section className="sec intro">
+        <h2 className="big">Every detail is intentional. Every moment is curated. Every guest leaves talking.</h2>
+        <div className="stats">
+          <div><strong><Counter to={5} suffix="+" /></strong><span>years of media relations</span></div>
+          <div><strong><Counter to={200} suffix="+" /></strong><span>events delivered</span></div>
+          <div><strong><Counter to={40} suffix="+" /></strong><span>brands served</span></div>
         </div>
       </section>
-      {/* Testimonials Snippet */}
-{/* <section className="testimonial-preview">
-  <motion.div
-    className="testimonial-box"
-    initial={{ opacity: 0, y: 30 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    transition={{ duration: 0.8 }}
-  >
-    <h2>Hear From Our Clients</h2>
-    <p>
-    You guys are super awesome. We cannot opt for a better agency…you do it just our way. Thank you, thank you, thank you! A massive kudos to the rest of your team. You did a great job and everyone is smiling. God bless you!
-    </p>
-    <span>- MTN, SOREE</span>
-  </motion.div>
-</section> */}
 
-    </div>
-    <Footer/>
+      <section className="rail" ref={rail}>
+        <div className="rail-stick">
+          <h2 className="rail-title">What we do</h2>
+          <motion.div className="rail-track" style={{ x }}>
+            {services.map((s) => (
+              <Link to="/services" key={s.id} className="rail-card" data-cursor="View">
+                <img src={img[s.img]} alt={s.title} />
+                <div><h3>{s.title}</h3><p>{s.text}</p></div>
+              </Link>
+            ))}
+          </motion.div>
+        </div>
+      </section>
+
+      <section className="sec">
+        <div className="sec-head"><h2 className="big">Recent work</h2><Link to="/work" className="link">See all projects</Link></div>
+        <div className="hover-list">
+          {projects.slice(0, 5).map((p) => (
+            <Link to="/work" key={p.id} className="hl-row" data-cursor="View">
+              <span>{p.title}</span><em>{p.cat}</em>
+              <img src={img[p.img]} alt="" />
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="sec quote-sec">
+        <p className="quote-big">“You did a great job and everyone is smiling.”</p>
+        <p className="quote-by">MTN Ghana</p>
+      </section>
     </>
   );
 }
-
-export default Home;

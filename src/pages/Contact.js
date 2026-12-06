@@ -1,95 +1,45 @@
-import React from "react";
-import { motion } from "framer-motion";
-import { FaPhoneAlt, FaEnvelope, FaMapMarkerAlt } from "react-icons/fa";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
-import "./styles/Contact.css";
-
+import React, { useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
+import Magnetic from "../components/Magnetic";
+import "./styles/global.css"
+const types = ["Corporate event", "Brand activation", "Product launch", "Private celebration", "PR & media"];
 export default function Contact() {
+  const [sp] = useSearchParams();
+  const [form, setForm] = useState({ name: "", email: "", type: sp.get("service") ? "" : types[0], message: "", budget: 20 });
+  const [sent, setSent] = useState(false);
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  const submit = (e) => {
+    e.preventDefault();
+    // TODO: connect to EmailJS / Formspree / your backend here
+    console.log(form);
+    setSent(true);
+  };
   return (
     <>
-      <Navbar />
-
-      {/* Hero */}
-      <section className="contact-hero">
-        <motion.div
-          className="contact-hero-content"
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-        >
-          <h1>Get In Touch</h1>
-          <p>
-            Whether you have a question or want to plan your next big event,
-            we’re here to help. Let’s make something unforgettable.
-          </p>
-        </motion.div>
+      <section className="page-hero"><h1 className="mega">Let's talk</h1><p className="lead">Whether you have a question or want to plan your next big event, we're here to help.</p></section>
+      <section className="sec contact">
+        <div className="c-info">
+          <p>Haatso-Accra, Ghana</p><p>contact@contagion.com</p><p>+233 24 567 8901</p>
+          <a className="link" href="https://wa.me/233245678901" target="_blank" rel="noreferrer">Message us on WhatsApp</a>
+        </div>
+        <AnimatePresence mode="wait">
+          {sent ? (
+            <motion.div key="ok" className="sent" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
+              <h2 className="big">Message sent.</h2><p>Thanks {form.name || "there"}, we'll reply to {form.email} within one working day.</p>
+            </motion.div>
+          ) : (
+            <motion.form key="f" className="c-form" onSubmit={submit} exit={{ opacity: 0 }}>
+              <label className="fl"><input required placeholder=" " value={form.name} onChange={set("name")} /><span>Your name</span></label>
+              <label className="fl"><input required type="email" placeholder=" " value={form.email} onChange={set("email")} /><span>Email address</span></label>
+              <div className="chips">{types.map((t) => <button type="button" key={t} className={form.type === t ? "on" : ""} onClick={() => setForm({ ...form, type: t })}>{t}</button>)}</div>
+              <label className="range">Budget: GH₵ {form.budget * 1000}+<input type="range" min="5" max="200" value={form.budget} onChange={set("budget")} /></label>
+              <label className="fl"><textarea required rows="4" placeholder=" " value={form.message} onChange={set("message")} /><span>Tell us about your event</span></label>
+              <Magnetic><button className="btn" type="submit" data-cursor="Send">Send message</button></Magnetic>
+            </motion.form>
+          )}
+        </AnimatePresence>
       </section>
-
-      {/* Content */}
-      <section className="contact-content">
-        {/* Info */}
-        <motion.div
-          className="contact-info"
-          initial={{ opacity: 0, x: -40 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8 }}
-        >
-          <div className="info-item">
-            <FaMapMarkerAlt className="info-icon" />
-            <div>
-              <h4>Location</h4>
-              <p>Haatso-Accra, Ghana</p>
-            </div>
-          </div>
-          <div className="info-item">
-            <FaEnvelope className="info-icon" />
-            <div>
-              <h4>Email</h4>
-              <p>contact@contagion.com</p>
-            </div>
-          </div>
-          <div className="info-item">
-            <FaPhoneAlt className="info-icon" />
-            <div>
-              <h4>Phone</h4>
-              <p>+233 24 567 8901</p>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Form */}
-        <motion.form
-          className="contact-form"
-          initial={{ opacity: 0, x: 40 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8 }}
-        >
-          <div className="form-row">
-            <div className="form-group">
-              <label>Name</label>
-              <input type="text" placeholder="Your Name" />
-            </div>
-            <div className="form-group">
-              <label>Email</label>
-              <input type="email" placeholder="you@example.com" />
-            </div>
-          </div>
-          <div className="form-group">
-            <label>Subject</label>
-            <input type="text" placeholder="Subject" />
-          </div>
-          <div className="form-group">
-            <label>Message</label>
-            <textarea rows="5" placeholder="Your message..."></textarea>
-          </div>
-          <button type="submit" className="submit-btn">
-            Send Message
-          </button>
-        </motion.form>
-      </section>
-
-      <Footer />
     </>
   );
 }
