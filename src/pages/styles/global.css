@@ -138,7 +138,7 @@ h1,h2,h3,.logo,.btn,.marquee,.hl-row span{font-family:Syne,sans-serif;letter-spa
 .foot-bar{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:1.4rem var(--pad);border-top:1px solid #ffffff14;font-size:.82rem;color:var(--blush)}
 .foot-bar button{border:1px solid #ffffff33;border-radius:99px;padding:.45rem 1.1rem;transition:background .3s,color .3s}
 .foot-bar button:hover{background:var(--chalk);color:var(--wine)}
-@media(max-width:900px){.foot-main{grid-template-columns:1fr 1fr}.foot-brand{grid-column:1/-1}}
+@media(max-width:900px){.foot-main{grid-template-columns:1fr 1fr}.foot-brand{grid-column:1/-1}.hero-title{font-size:1.79rem;}}
 @media(max-width:520px){.foot-main{grid-template-columns:1fr}}
 
 /* ---------- Full-screen menu ---------- */
